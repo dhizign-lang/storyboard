@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Micro Storyboard Generator</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div id="app">
+        <!-- Homepage - Visible by default -->
+        <div id="homepage" class="screen active">
+            <nav class="nav">
+                <div class="container">
+                    <h1 class="nav__logo">Micro Storyboard</h1>
+                </div>
+            </nav>
+            
+            <div class="hero">
+                <div class="container">
+                    <h1 class="hero__title">Micro Storyboard Generator</h1>
+                    <p class="hero__subtitle">
+                        Transform your story ideas into professional storyboards with completely unique, 
+                        visually distinct frames. Perfect for filmmakers, content creators, and storytellers.
+                    </p>
+                    <button class="btn btn--primary btn--lg" onclick="startStoryboard()">
+                        Create Unique Storyboard
+                    </button>
+                    
+                    <div style="margin-top: var(--space-24); padding: var(--space-16); background-color: var(--color-bg-1); border-radius: var(--radius-base); max-width: 500px; margin-left: auto; margin-right: auto;">
+                        <h3 style="margin: 0 0 var(--space-8); font-size: var(--font-size-lg); color: var(--color-text);">✨ Key Features:</h3>
+                        <ul style="margin: 0; padding-left: var(--space-16); font-size: var(--font-size-sm); color: var(--color-text-secondary);">
+                            <li>Each frame shows completely different, unique images</li>
+                            <li>Professional storyboard templates by genre</li>
+                            <li>Detailed scene descriptions and camera angles</li>
+                            <li>Downloadable frames and complete storyboards</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Questions Screen -->
+        <div id="questions" class="screen">
+            <nav class="nav">
+                <div class="container">
+                    <h1 class="nav__logo">Micro Storyboard</h1>
+                    <button class="btn btn--sm btn--outline" onclick="goHome()">← Home</button>
+                </div>
+            </nav>
+            
+            <div class="question-container">
+                <div class="container">
+                    <div class="progress-bar">
+                        <div class="progress-bar__fill" id="progressFill"></div>
+                    </div>
+                    
+                    <div class="question-card">
+                        <h2 class="question-title" id="questionTitle">What type of content do you have?</h2>
+                        <div class="options-grid" id="optionsGrid">
+                            <!-- Options will be inserted here dynamically -->
+                        </div>
+                        
+                        <div class="question-nav">
+                            <button class="btn btn--outline" onclick="goBack()" id="backBtn">Back</button>
+                            <button class="btn btn--primary" onclick="goNext()" id="nextBtn" disabled>Next</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Input Screen -->
+        <div id="input" class="screen">
+            <nav class="nav">
+                <div class="container">
+                    <h1 class="nav__logo">Micro Storyboard</h1>
+                    <button class="btn btn--sm btn--outline" onclick="goToQuestions()">← Questions</button>
+                </div>
+            </nav>
+            
+            <div class="input-container">
+                <div class="container">
+                    <div class="input-section">
+                        <h2 class="input-section__title" id="inputTitle">Enter Your Content</h2>
+                        
+                        <div id="textInput" class="input-group">
+                            <textarea 
+                                class="form-control" 
+                                id="contentTextarea"
+                                placeholder="Describe your story idea in detail. Include key scenes, characters, and the overall narrative flow you want to visualize..."
+                                rows="8"
+                                oninput="updateContent(this)"
+                            ></textarea>
+                            <div class="char-counter">
+                                <span id="charCount">0</span>/2000
+                            </div>
+                        </div>
+                        
+                        <div id="imageInput" class="input-group hidden">
+                            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                                <input type="file" id="fileInput" accept="image/*" style="display: none;" onchange="handleFileUpload(this)">
+                                <div class="upload-content">
+                                    <div class="upload-icon">📸</div>
+                                    <div class="upload-text">Drop your reference image here or click to browse</div>
+                                    <div class="upload-subtext">Supports JPG, PNG, GIF up to 10MB</div>
+                                </div>
+                                <div class="image-preview" id="imagePreview"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="input-actions">
+                            <button class="btn btn--outline" onclick="goToQuestions()">Back to Questions</button>
+                            <button class="btn btn--primary btn--lg" onclick="generateStoryboard()" id="generateBtn" disabled>Generate Unique Storyboard</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Loading Screen -->
+        <div id="loading" class="screen">
+            <nav class="nav">
+                <div class="container">
+                    <h1 class="nav__logo">Micro Storyboard</h1>
+                </div>
+            </nav>
+            
+            <div class="loading-container">
+                <div class="container">
+                    <div class="loading-spinner"></div>
+                    <div class="loading-text">Creating your unique storyboard...</div>
+                    <p style="color: var(--color-text-secondary); margin-bottom: var(--space-24);">
+                        Generating completely different images for each frame
+                    </p>
+                    
+                    <div class="loading-steps" id="loadingSteps">
+                        <!-- Loading steps will be inserted here dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Results Screen -->
+        <div id="results" class="screen">
+            <nav class="nav">
+                <div class="container">
+                    <h1 class="nav__logo">Micro Storyboard</h1>
+                    <button class="btn btn--sm btn--primary" onclick="startOver()">Create New</button>
+                </div>
+            </nav>
+            
+            <div class="storyboard-container">
+                <div class="container">
+                    <div class="storyboard-header">
+                        <h1 class="storyboard-title" id="storyboardTitle">Your Professional Storyboard</h1>
+                        <div class="storyboard-meta" id="storyboardMeta"></div>
+                        
+                        <div class="export-actions">
+                            <button class="btn btn--primary" onclick="downloadPDF()">
+                                📄 Download Storyboard
+                            </button>
+                            <button class="btn btn--outline" onclick="downloadAll()">
+                                🖼️ Download All Frames
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="frames-grid" id="framesGrid">
+                        <!-- Storyboard frames will be inserted here dynamically -->
+                        <!-- Each frame will have a unique image and detailed descriptions -->
+                    </div>
+                    
+                    <div style="margin-top: var(--space-32); padding: var(--space-24); background-color: var(--color-bg-2); border-radius: var(--radius-lg); text-align: center;">
+                        <h3 style="margin: 0 0 var(--space-12); color: var(--color-text);">🎬 Professional Storyboard Complete!</h3>
+                        <p style="margin: 0; color: var(--color-text-secondary); font-size: var(--font-size-sm);">
+                            Each frame features a completely unique image with detailed scene descriptions, 
+                            camera angles, and lighting notes to bring your story to life.
+                        </p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <footer class="footer">
+        <div class="container">
+            <p>&copy; 2025 Micro Storyboard Generator. Powered by AI creativity with unique visuals for every frame.</p>
+        </div>
+    </footer>
+
+    <script src="app.js"></script>
+</body>
+</html>
